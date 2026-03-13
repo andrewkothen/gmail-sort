@@ -1,0 +1,15 @@
+{
+  "name": "email-sort",
+  "version": "1.0.0",
+  "description": "Local Gmail mass filter widget",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "node setup.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "googleapis": "^140.0.0",
+    "open": "^9.1.0"
+  }
+}

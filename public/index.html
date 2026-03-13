@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Sort</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ── Header ── -->
+    <header>
+      <div class="logo">📬 Email Sort</div>
+      <div id="auth-status" class="auth-status">
+        <span id="auth-label">Checking…</span>
+        <button id="auth-btn" class="btn btn-sm" style="display:none"></button>
+      </div>
+    </header>
+
+    <!-- ── Auth gate ── -->
+    <section id="auth-gate" class="card center" style="display:none">
+      <h2>Connect your Gmail</h2>
+      <p>Email Sort uses Gmail API with OAuth — your credentials never leave your machine.</p>
+      <button id="login-btn" class="btn btn-primary btn-lg">Sign in with Google</button>
+    </section>
+
+    <!-- ── Main widget ── -->
+    <main id="main-widget" style="display:none">
+
+      <!-- Filter panel -->
+      <section class="card" id="filter-panel">
+        <h2 class="section-title">Filter Settings</h2>
+
+        <div class="filter-grid">
+
+          <!-- Age -->
+          <div class="filter-group">
+            <label class="filter-label">Age</label>
+            <div class="row-inputs">
+              <div class="input-wrap">
+                <span class="input-tag">Older than</span>
+                <input type="number" id="f-older" min="0" placeholder="days" class="num-input" />
+                <span class="input-tag">days</span>
+              </div>
+              <div class="input-wrap">
+                <span class="input-tag">Newer than</span>
+                <input type="number" id="f-newer" min="0" placeholder="days" class="num-input" />
+                <span class="input-tag">days</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick date presets -->
+          <div class="filter-group">
+            <label class="filter-label">Quick age presets</label>
+            <div class="chip-row">
+              <button class="chip" data-preset="7">7d</button>
+              <button class="chip" data-preset="30">30d</button>
+              <button class="chip" data-preset="90">90d</button>
+              <button class="chip" data-preset="180">6mo</button>
+              <button class="chip" data-preset="365">1yr</button>
+              <button class="chip" data-preset="730">2yr</button>
+            </div>
+          </div>
+
+          <!-- Importance -->
+          <div class="filter-group">
+            <label class="filter-label">Importance</label>
+            <div class="toggle-group" id="f-important">
+              <button class="tog" data-val="null" data-active="true">Any</button>
+              <button class="tog" data-val="true">Important only</button>
+              <button class="tog" data-val="false">Not important</button>
+            </div>
+          </div>
+
+          <!-- Read status -->
+          <div class="filter-group">
+            <label class="filter-label">Read status</label>
+            <div class="toggle-group" id="f-unread">
+              <button class="tog" data-val="null" data-active="true">Any</button>
+              <button class="tog" data-val="true">Unread only</button>
+              <button class="tog" data-val="false">Read only</button>
+            </div>
+          </div>
+
+          <!-- Attachments -->
+          <div class="filter-group">
+            <label class="filter-label">Attachments</label>
+            <div class="toggle-group" id="f-attachment">
+              <button class="tog" data-val="null" data-active="true">Any</button>
+              <button class="tog" data-val="true">Has attachment</button>
+              <button class="tog" data-val="false">No attachment</button>
+            </div>
+          </div>
+
+          <!-- Starred -->
+          <div class="filter-group">
+            <label class="filter-label">Starred</label>
+            <div class="toggle-group" id="f-starred">
+              <button class="tog" data-val="null" data-active="true">Any</button>
+              <button class="tog" data-val="true">Starred</button>
+              <button class="tog" data-val="false">Not starred</button>
+            </div>
+          </div>
+
+          <!-- Category (Gmail tabs) -->
+          <div class="filter-group">
+            <label class="filter-label">Category (Gmail tab)</label>
+            <div class="chip-row" id="f-categories">
+              <button class="chip" data-cat="primary">Primary</button>
+              <button class="chip" data-cat="social">Social</button>
+              <button class="chip" data-cat="promotions">Promotions</button>
+              <button class="chip" data-cat="updates">Updates</button>
+              <button class="chip" data-cat="forums">Forums</button>
+            </div>
+          </div>
+
+          <!-- Labels -->
+          <div class="filter-group">
+            <label class="filter-label">Labels</label>
+            <div id="label-chips" class="chip-row">
+              <span class="muted">Loading labels…</span>
+            </div>
+          </div>
+
+          <!-- From / domain -->
+          <div class="filter-group full-width">
+            <label class="filter-label">From (sender / domain, comma-separated)</label>
+            <input type="text" id="f-from" placeholder="e.g. newsletters@example.com, @spam.com" class="text-input" />
+          </div>
+
+          <!-- Subject -->
+          <div class="filter-group full-width">
+            <label class="filter-label">Subject contains</label>
+            <input type="text" id="f-subject" placeholder="keyword" class="text-input" />
+          </div>
+
+          <!-- Raw query -->
+          <div class="filter-group full-width">
+            <label class="filter-label">Extra Gmail query <span class="muted">(appended as-is)</span></label>
+            <input type="text" id="f-raw" placeholder='e.g. larger:5M OR in:spam' class="text-input" />
+          </div>
+
+        </div>
+
+        <!-- Result limit -->
+        <div class="limit-row">
+          <label class="filter-label">Max emails to fetch</label>
+          <input type="number" id="f-limit" value="500" min="1" max="5000" class="num-input" />
+          <button id="preview-btn" class="btn btn-primary">Preview matches</button>
+        </div>
+
+        <!-- Query display -->
+        <div id="query-display" class="query-box" style="display:none">
+          <span class="query-label">Gmail query:</span>
+          <code id="query-text"></code>
+        </div>
+      </section>
+
+      <!-- Results panel -->
+      <section class="card" id="results-panel" style="display:none">
+        <div class="results-header">
+          <div>
+            <h2 class="section-title" style="margin:0">Matched Emails</h2>
+            <p id="results-summary" class="muted"></p>
+          </div>
+          <div class="results-controls">
+            <label class="checkbox-label">
+              <input type="checkbox" id="select-all" />
+              Select all
+            </label>
+          </div>
+        </div>
+
+        <div id="email-list" class="email-list"></div>
+
+        <p id="truncation-note" class="muted center" style="display:none">
+          Showing first 25 previews. All matched IDs are available for bulk actions.
+        </p>
+      </section>
+
+      <!-- Actions panel -->
+      <section class="card" id="actions-panel" style="display:none">
+        <h2 class="section-title">Mass Actions</h2>
+        <p class="muted" id="action-count"></p>
+
+        <div class="action-grid">
+
+          <button class="action-btn" data-action="archive">
+            <span class="action-icon">📥</span>
+            <span>Archive</span>
+          </button>
+
+          <button class="action-btn danger" data-action="trash">
+            <span class="action-icon">🗑️</span>
+            <span>Move to Trash</span>
+          </button>
+
+          <button class="action-btn" data-action="markRead">
+            <span class="action-icon">✅</span>
+            <span>Mark as Read</span>
+          </button>
+
+          <button class="action-btn" data-action="markUnread">
+            <span class="action-icon">🔵</span>
+            <span>Mark as Unread</span>
+          </button>
+
+          <button class="action-btn" data-action="star">
+            <span class="action-icon">⭐</span>
+            <span>Star</span>
+          </button>
+
+          <button class="action-btn" data-action="unstar">
+            <span class="action-icon">☆</span>
+            <span>Unstar</span>
+          </button>
+
+        </div>
+
+        <!-- Apply label -->
+        <div class="label-action-row">
+          <div class="action-btn-wrap">
+            <button class="action-btn wide" data-action="applyLabel">
+              <span class="action-icon">🏷️</span>
+              <span>Apply Label</span>
+            </button>
+            <div class="label-input-group">
+              <select id="apply-label-select" class="select-input">
+                <option value="">— choose existing —</option>
+              </select>
+              <span class="muted">or</span>
+              <input type="text" id="apply-label-new" placeholder="new label name" class="text-input sm" />
+            </div>
+          </div>
+          <div class="action-btn-wrap">
+            <button class="action-btn wide" data-action="removeLabel">
+              <span class="action-icon">🏷️✗</span>
+              <span>Remove Label</span>
+            </button>
+            <select id="remove-label-select" class="select-input">
+              <option value="">— choose label —</option>
+            </select>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Progress overlay -->
+      <div id="progress-overlay" class="progress-overlay" style="display:none">
+        <div class="progress-box">
+          <div class="spinner"></div>
+          <p id="progress-text">Working…</p>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" style="display:none"></div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
